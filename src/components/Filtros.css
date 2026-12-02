@@ -1,0 +1,10 @@
+.filtros {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.filtros button.activo {
+  background: #4f46e5;
+  color: white;
+}

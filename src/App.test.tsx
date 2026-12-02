@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
@@ -48,5 +48,15 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Borrar completadas' }));
 
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('filtra por pendientes', async () => {
+    render(<App />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pendientes' }));
+
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(within(items[0]).getByRole('checkbox')).not.toBeChecked();
   });
 });

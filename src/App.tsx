@@ -1,11 +1,13 @@
 import Header from './components/Header';
 import Card from './components/Card';
-import type { Tarea } from './types/Tarea';
+import type { Filtro, Prioridad, Tarea } from './types/Tarea';
 import TareaList from './components/TareaList';
 import { useState } from 'react';
 import Resumen from './components/Resumen';
 import Pendientes from './components/Pendientes';
 import { contarPorPrioridad } from './utils/estadisticas';
+import Filtros from './components/Filtros';
+import TareaForm from './components/TareaForm';
 
 const TAREAS_INICIALES: Tarea[] = [
   { id: 1, titulo: 'Repasar los apuntes de React', prioridad: 'alta', completada: false },
@@ -15,8 +17,15 @@ const TAREAS_INICIALES: Tarea[] = [
 
 function App() {
   const [tareas, setTareas] = useState<Tarea[]>(TAREAS_INICIALES);
+  const [filtro, setFiltro] = useState<Filtro>('todas');
   const completadas = tareas.filter((t) => t.completada).length;
   const pendientesPorPrioridad = contarPorPrioridad(tareas);
+
+  const tareasVisibles = tareas.filter((tarea) => {
+    if (filtro === 'pendientes') return !tarea.completada;
+    if (filtro === 'completadas') return tarea.completada;
+    return true;
+  });
 
   function alternarTarea(id: number) {
     setTareas(
@@ -28,6 +37,16 @@ function App() {
 
   function borrarTarea(id: number) {
     setTareas(tareas.filter((tarea) => tarea.id !== id));
+  }
+
+  function agregarTarea(titulo: string, prioridad: Prioridad) {
+    const tareaNueva: Tarea = {
+      id: Date.now(),
+      titulo: titulo,
+      prioridad: prioridad,
+      completada: false,
+    };
+    setTareas([...tareas, tareaNueva]);
   }
 
   function borrarCompletadas() {
@@ -46,10 +65,14 @@ function App() {
       </Card>
 
       <Card titulo="Listado">
-        <TareaList tareas={tareas} onDelete={borrarTarea} onToggle={alternarTarea} />
+        <Filtros filtroActual={filtro} onChange={setFiltro} />
+        <TareaList tareas={tareasVisibles} onDelete={borrarTarea} onToggle={alternarTarea} />
         <Resumen total={tareas.length} completadas={completadas} />
         <Pendientes porPrioridad={pendientesPorPrioridad} />
         {completadas > 0 && <button onClick={borrarCompletadas}>Borrar completadas</button>}
+      </Card>
+      <Card titulo="Añadir tarea">
+        <TareaForm onAdd={agregarTarea} />
       </Card>
     </div>
   );

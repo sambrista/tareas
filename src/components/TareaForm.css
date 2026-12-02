@@ -1,0 +1,17 @@
+.tarea-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tarea-form input[type='text'] {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.tarea-form .error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #dc2626;
+  font-size: 0.9rem;
+}
