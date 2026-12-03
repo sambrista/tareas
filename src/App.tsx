@@ -2,24 +2,27 @@ import Header from './components/Header';
 import Card from './components/Card';
 import type { Filtro, Prioridad, Tarea } from './types/Tarea';
 import TareaList from './components/TareaList';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Resumen from './components/Resumen';
 import Pendientes from './components/Pendientes';
 import { contarPorPrioridad } from './utils/estadisticas';
 import Filtros from './components/Filtros';
 import TareaForm from './components/TareaForm';
-
-const TAREAS_INICIALES: Tarea[] = [
-  { id: 1, titulo: 'Repasar los apuntes de React', prioridad: 'alta', completada: false },
-  { id: 2, titulo: 'Hacer la compra', prioridad: 'media', completada: true },
-  { id: 3, titulo: 'Salir a correr', prioridad: 'baja', completada: false },
-];
+import { cargarTareas, guardarTareas } from './storage';
 
 function App() {
-  const [tareas, setTareas] = useState<Tarea[]>(TAREAS_INICIALES);
+  const [tareas, setTareas] = useState<Tarea[]>(cargarTareas);
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const completadas = tareas.filter((t) => t.completada).length;
   const pendientesPorPrioridad = contarPorPrioridad(tareas);
+
+  useEffect(() => {
+    guardarTareas(tareas);
+  }, [tareas]);
+
+  useEffect(() => {
+    document.title = `Mis tareas (${tareas.length - completadas} pendientes)`;
+  }, [tareas.length, completadas]);
 
   const tareasVisibles = tareas.filter((tarea) => {
     if (filtro === 'pendientes') return !tarea.completada;

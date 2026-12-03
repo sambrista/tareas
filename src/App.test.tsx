@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 
 describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
   afterEach(() => {
     vi.restoreAllMocks(); // deshace los espías (por ejemplo, el de window.confirm)
   });
@@ -58,5 +61,15 @@ describe('App', () => {
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(within(items[0]).getByRole('checkbox')).not.toBeChecked();
+  });
+
+  it('añade una tarea nueva desde el formulario', async () => {
+    render(<App />);
+
+    await userEvent.type(screen.getByLabelText('Título de la tarea'), 'Aprender testing');
+    await userEvent.click(screen.getByRole('button', { name: 'Añadir' }));
+
+    expect(screen.getByText('Aprender testing')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
 });

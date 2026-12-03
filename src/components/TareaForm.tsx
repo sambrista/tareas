@@ -52,6 +52,7 @@ function TareaForm({ onAdd }: TareaFormProps) {
       ></input>
       <select
         value={prioridad}
+        aria-label="Prioridad"
         onChange={(e) => {
           setPrioridad(e.target.value as Prioridad);
         }}
